@@ -14,7 +14,7 @@ a { color:inherit; text-decoration:none }
 header,footer,.row,.profile,.schedule,nav { display:flex; align-items:center }
 header,footer,.row { justify-content:space-between; gap:24px }
 header,footer,#benefits { background:white }
-header,footer { padding:28px 32px }
+header,footer { padding:20px 4% }
 .logo { color:var(--green); font:bold 30px/1.25 Arial,sans-serif; letter-spacing:.09em }
 nav { gap:32px; font-size:.875rem; font-weight:bold; color:var(--muted) }
 nav a:hover { text-decoration:underline; text-underline-offset:6px }
@@ -27,14 +27,14 @@ nav a:hover { text-decoration:underline; text-underline-offset:6px }
 .cta:hover { background:var(--forest) }
 header .cta { font-size:.85rem; padding:11px 21px }
 .wrap { width:min(86.12%,1240px); margin-inline:auto }
-.hero { display:grid; grid-template-columns:46fr 49fr; gap:5%; align-items:center; padding-block:80px }
+.hero { display:grid; grid-template-columns:46fr 49fr; gap:5%; align-items:center; padding-block:clamp(42px,5vw,72px); position:relative; isolation:isolate }
 .label,.grid span { color:var(--green); font:bold .75rem/1.5 Arial,sans-serif; letter-spacing:.13em }
 .pill { display:inline-block; background:var(--mint); padding:8px 14px; border-radius:20px; font-size:.69rem }
-h1 { font-size:clamp(2rem,4.44vw,4rem); letter-spacing:-.035em; line-height:1.45; margin:20px 0 }
+h1 { font-size:clamp(2rem,4.44vw,4rem); letter-spacing:-.055em; line-height:1.32; margin:20px 0 }
 .lead { font-size:clamp(1rem,1.32vw,1.19rem); margin-bottom:30px; line-height:1.9 }
 .lead,.note,.profile p,.chat b,.grid p,small { color:var(--muted) }
 .note { margin-top:12px; font-size:.78rem }
-.demo { background:white; padding:24px; border:1px solid var(--line); border-radius:24px; box-shadow:0 20px 60px #123c320c }
+.demo { background:white; padding:24px; border:1px solid var(--line); border-radius:24px; box-shadow:0 28px 64px -24px #123c3252,0 4px 10px #123c3208 }
 .profile { gap:12px; margin-bottom:14px }
 .profile span { display:grid; place-items:center; width:40px; height:40px; background:var(--green); color:white; font:bold 19px Arial; border-radius:12px }
 .profile h2 { font:bold 1rem/1.4 Arial; letter-spacing:.06em }
@@ -55,9 +55,9 @@ button:hover { background:var(--mint) }
 .row { padding-block:30px }
 h2 { font-size:clamp(1.45rem,2.25vw,2rem); line-height:1.5; letter-spacing:-.025em }
 #about h2 { font-size:clamp(1.3rem,1.85vw,1.7rem) }
-.block { padding-block:52px }
+.block { padding-block:44px }
 .block h2,#contact p { margin-top:8px }
-.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5%; margin-top:28px }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:5%; margin-top:20px }
 .grid li { border-top:1px solid var(--line); padding-top:14px }
 h3 { margin:5px 0; font-size:1.14rem }
 .grid p { font-size:.93rem }
@@ -78,16 +78,21 @@ details[open] summary::after { content:"−" }
   nav { display:none }
   header .cta { padding:11px 16px; gap:10px }
   .wrap { width:min(100% - 40px,580px) }
-  .hero { grid-template-columns:100%; gap:32px; padding-block:36px 44px }
-  h1 { font-size:clamp(1.9rem,9.23vw,3rem); margin:16px 0 }
-  .lead { font-size:.94rem; margin-bottom:22px }
+  .hero { grid-template-columns:100%; gap:20px; padding-block:22px 28px }
+  h1 { font-size:clamp(1.9rem,9.23vw,3rem); margin:12px 0 }
+  .lead { font-size:.9rem; line-height:1.65; margin-bottom:14px }
   .lead br { display:none }
+  .hero .cta { padding:10px 18px }
+  .note { margin-top:6px; font-size:.7rem }
+  .profile { margin-bottom:8px }
+  .chat li:not(.schedule) p { padding:6px 10px }
+  .hero .chat { gap:6px; line-height:1.5 }
   .chat { padding:10px; font-size:.82rem }
   .chat .schedule { padding:10px; gap:8px }
   .profile { gap:8px; flex-wrap:wrap }
   .profile p { font-size:.67rem }
-  .block,#contact .row { padding-block:44px }
-  .grid { grid-template-columns:1fr; gap:22px }
+  .block,#contact .row { padding-block:32px }
+  .grid { grid-template-columns:1fr; gap:14px }
   .grid li { padding-left:66px; position:relative }
   .grid span { position:absolute; left:0; top:19px }
   h3 { margin-top:0 }
@@ -97,4 +102,39 @@ details[open] summary::after { content:"−" }
   .demo { padding:10px }
   .profile span { display:none }
   .chat .schedule svg { display:none }
+}
+
+/* Soft light behind the conversation; no image downloads. */
+main { overflow:clip }
+.hero::before {
+  content:""; position:absolute; inset:0 -50vw; z-index:-2;
+  background:radial-gradient(ellipse 27% 75% at 64% 48%,#c6e7d8,transparent),
+    linear-gradient(112deg,#fff 35%,#edf6f1 72%,#fff);
+}
+.hero::after {
+  content:""; position:absolute; z-index:-1; width:54%; aspect-ratio:1;
+  border-radius:50%; right:-4%; top:50%; transform:translateY(-50%);
+  border:1px solid #176b561a; box-shadow:0 0 0 36px #ffffff40,0 0 0 37px #176b5610;
+}
+h1 em { color:var(--green); font-style:normal }
+.pill::before { content:"✦"; margin-right:7px }
+.hero .cta,.profile span { background:linear-gradient(120deg,#198068,#104537); box-shadow:0 6px 16px #123c3226 }
+.hero .cta:hover { background:var(--forest) }
+.chat li.mine p { background:var(--green); color:white }
+.insight b::before { content:"✦ "; color:var(--green) }
+.chat .schedule { background:linear-gradient(112deg,white,#e8f4ee) }
+.dark { background:linear-gradient(110deg,#10382f,#155140) }
+.intro { color:var(--muted); margin-top:6px; font-size:.92rem }
+#hubspot-form { width:min(100%,340px) }
+#contact label { display:block; margin:16px 0 8px; font-size:.9rem }
+textarea { width:100%; font:inherit; padding:10px; border-radius:10px; resize:vertical }
+#copy { margin-top:8px }
+@media(max-width:850px) {
+  .hero::after { width:100%; top:72%; right:0 }
+  .hero::before { background:radial-gradient(ellipse 38% 44% at 50% 70%,#c6e7d8,transparent),linear-gradient(white,#edf6f1) }
+  .grid p,.dark p,.intro { font-size:.875rem }
+  .grid li { padding-top:10px }
+  .grid span { top:16px }
+  .grid h3 { font-size:1rem; margin-bottom:2px }
+  .block h2 { font-size:1.28rem }
 }
