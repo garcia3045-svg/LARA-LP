@@ -1,0 +1,69 @@
+name: LARA responsive preview
+on:
+  push:
+    branches: [feature/lara-lp-phase1]
+    paths: [index.html, lara.css, lara.js, .github/workflows/lara-preview.yml]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the static page with Chrome
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk
+          chromedriver --port=9515 > /tmp/chrome.log 2>&1 &
+          python3 - <<'PY'
+          import base64, json, time, pathlib, urllib.request
+          time.sleep(1)
+          def post(path, data):
+              request = urllib.request.Request('http://localhost:9515/session'+path,
+                  json.dumps(data).encode(), {'Content-Type':'application/json'})
+              return json.load(urllib.request.urlopen(request))['value']
+          sid = '/' + post('', {'capabilities':{'alwaysMatch':{
+              'goog:chromeOptions':{'args':['--headless=new','--lang=ja']}
+          }}})['sessionId']
+          def command(name, **kwargs):
+              return post(sid + '/' + name, kwargs)
+          def js(code):
+              return command('execute/sync', script=code, args=[])
+          def cdp(name, **params):
+              return command('goog/cdp/execute', cmd=name, params=params)
+          for width in [1440,390,320,768,851,1024]:
+              cdp('Emulation.setDeviceMetricsOverride',width=width,height=900,
+                  deviceScaleFactor=1,mobile=width<800)
+              command('url',url=pathlib.Path('index.html').resolve().as_uri())
+              js('return document.fonts.ready.then(()=>true)')
+              time.sleep(.5)
+              if width in [1440,390]:
+                  js("document.querySelector('.demo').scrollIntoView()")
+                  time.sleep(.5)
+                  assert js("return document.querySelectorAll('.chat li').length===5 && document.getAnimations().length>0")
+                  js("document.querySelector('#play').click(); window.scrollTo(0,0)")
+                  time.sleep(.2)
+                  assert js("return document.getAnimations().length===0")
+                  png=cdp('Page.captureScreenshot',captureBeyondViewport=True,format='png')
+                  pathlib.Path(f'lara-{width}.png').write_bytes(base64.b64decode(png['data']))
+                  js("document.querySelector('header .cta').click(); document.querySelector('summary').click()")
+                  assert js("return location.hash==='#contact' && document.querySelector('details').open")
+                  cdp('Emulation.setEmulatedMedia',features=[{'name':'prefers-reduced-motion','value':'reduce'}])
+                  time.sleep(.2)
+                  assert js("return document.querySelector('#play').hidden")
+                  cdp('Emulation.setEmulatedMedia',features=[])
+                  time.sleep(.2)
+              sizes=js("return [innerWidth,document.documentElement.scrollWidth,document.body.scrollHeight,document.querySelector('h1').offsetHeight,getComputedStyle(document.querySelector('.hero')).gridTemplateColumns]")
+              print('Layout',sizes,flush=True)
+              assert sizes[0]==sizes[1]==width
+              assert js("return Array.from(document.links).every(a=>document.querySelector(a.hash))")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lara-screens
+          path: lara-*.png
+          retention-days: 7
