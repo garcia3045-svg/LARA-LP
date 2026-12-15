@@ -49,6 +49,10 @@ jobs:
                   assert js("return document.getAnimations().length===0")
                   png=cdp('Page.captureScreenshot',captureBeyondViewport=True,format='png')
                   pathlib.Path(f'lara-{width}.png').write_bytes(base64.b64decode(png['data']))
+                  thumb=cdp('Page.captureScreenshot',format='jpeg',quality=75,captureBeyondViewport=True,
+                      clip=dict(x=0,y=0,width=width,height=js('return document.body.scrollHeight'),scale=.32))
+                  for i in range(0,len(thumb['data']),3000):
+                      print('Thumbnail',width,thumb['data'][i:i+3000])
                   js("document.querySelector('header .cta').click(); document.querySelector('summary').click()")
                   assert js("return location.hash==='#contact' && document.querySelector('details').open")
                   cdp('Emulation.setEmulatedMedia',features=[{'name':'prefers-reduced-motion','value':'reduce'}])
@@ -58,7 +62,7 @@ jobs:
                   time.sleep(.2)
               sizes=js("return [innerWidth,document.documentElement.scrollWidth,document.body.scrollHeight,document.querySelector('h1').offsetHeight,getComputedStyle(document.querySelector('.hero')).gridTemplateColumns]")
               print('Layout',sizes,flush=True)
-              assert sizes[0]==sizes[1]==width
+              assert sizes[0]==width and sizes[1]==js("return document.documentElement.clientWidth")
               assert js("return Array.from(document.links).every(a=>document.querySelector(a.hash))")
           PY
       - uses: actions/upload-artifact@v4
