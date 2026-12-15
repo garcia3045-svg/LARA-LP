@@ -47,6 +47,8 @@ jobs:
                   js("document.querySelector('#play').click(); window.scrollTo(0,0)")
                   time.sleep(.2)
                   assert js("return document.getAnimations().length===0")
+                  print('Hero bottom',width,js("return document.querySelector('.hero').getBoundingClientRect().bottom"),flush=True)
+                  assert js("return document.querySelector('.schedule').getBoundingClientRect().bottom < 900")
                   png=cdp('Page.captureScreenshot',captureBeyondViewport=True,format='png')
                   pathlib.Path(f'lara-{width}.png').write_bytes(base64.b64decode(png['data']))
                   thumb=cdp('Page.captureScreenshot',format='jpeg',quality=75,captureBeyondViewport=True,
@@ -55,6 +57,7 @@ jobs:
                       print('Thumbnail',width,thumb['data'][i:i+3000])
                   js("document.querySelector('header .cta').click(); document.querySelector('summary').click()")
                   assert js("return location.hash==='#contact' && document.querySelector('details').open")
+                  assert js("return document.querySelector('#draft').value.includes('LARA') && !document.querySelector('form')")
                   cdp('Emulation.setEmulatedMedia',features=[{'name':'prefers-reduced-motion','value':'reduce'}])
                   time.sleep(.2)
                   assert js("return document.querySelector('#play').hidden")
@@ -70,4 +73,4 @@ jobs:
         with:
           name: lara-screens
           path: lara-*.png
-          retention-days: 7
+          retention-days: 14
