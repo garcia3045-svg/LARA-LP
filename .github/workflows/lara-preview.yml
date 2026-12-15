@@ -1,8 +1,8 @@
 name: LARA responsive preview
 on:
   push:
-    branches: [feature/lara-lp-phase1]
-    paths: [index.html, lara.css, lara.js, .github/workflows/lara-preview.yml]
+    branches: [feature/lara-lp-phase1, feature/lara-lp-trial]
+    paths: [index.html, logo.png, lara.css, lara.js, .github/workflows/lara-preview.yml]
 permissions:
   contents: read
 jobs:
@@ -48,43 +48,24 @@ jobs:
               cdp('Emulation.setDeviceMetricsOverride',width=width,height=900,
                   deviceScaleFactor=1,mobile=width<800)
               command('url',url='http://127.0.0.1:8080/')
-              js('return document.fonts.ready.then(()=>true)')
               time.sleep(.5)
-              if width in [1440,390,320,768]:
-                  js("document.querySelector('.demo').scrollIntoView()")
-                  time.sleep(.5)
-                  assert js("return document.querySelectorAll('.chat li').length===5 && document.getAnimations().length>0")
-                  js("document.querySelector('#play').click(); window.scrollTo(0,0)")
-                  time.sleep(.2)
-                  assert js("return document.getAnimations().length===0")
-                  print('Hero bottom',width,js("return document.querySelector('.hero').getBoundingClientRect().bottom"),flush=True)
-                  if width in [1440,390]: assert js("return document.querySelector('.schedule').getBoundingClientRect().bottom < 900")
-                  png=cdp('Page.captureScreenshot',captureBeyondViewport=True,format='png')
-                  pathlib.Path(f'lara-{width}.png').write_bytes(base64.b64decode(png['data']))
-                  thumb=cdp('Page.captureScreenshot',format='jpeg',quality=75,captureBeyondViewport=True,
-                      clip=dict(x=0,y=0,width=width,height=js('return document.body.scrollHeight'),scale=.32))
-                  for i in range(0,len(thumb['data']),3000):
-                      print('Thumbnail',width,thumb['data'][i:i+3000])
-                  js("document.querySelector('header .cta').click(); document.querySelector('summary').click()")
-                  assert js("return location.hash==='#contact' && document.querySelector('details').open")
-                  assert js("return document.querySelector('#draft').value.includes('LARA') && !document.querySelector('form')")
-                  cdp('Browser.grantPermissions',origin='http://127.0.0.1:8080',permissions=['clipboardReadWrite','clipboardSanitizedWrite'])
-                  js("document.querySelector('#draft').value='LARA test '+innerWidth; document.querySelector('#copy').click()")
-                  time.sleep(.4)
-                  assert js("return navigator.clipboard.readText()")==f'LARA test {width}'
-                  assert js("return document.querySelector('#result').textContent.includes('コピーしました')")
-                  js("document.querySelector('#play').click()")
-                  assert js("return document.getAnimations().length>0")
-                  print('Clipboard and replay OK',width)
-                  cdp('Emulation.setEmulatedMedia',features=[{'name':'prefers-reduced-motion','value':'reduce'}])
-                  time.sleep(.2)
-                  assert js("return document.querySelector('#play').hidden")
-                  cdp('Emulation.setEmulatedMedia',features=[])
-                  time.sleep(.2)
-              sizes=js("return [innerWidth,document.documentElement.scrollWidth,document.body.scrollHeight,document.querySelector('h1').offsetHeight,getComputedStyle(document.querySelector('.hero')).gridTemplateColumns]")
-              print('Layout',sizes,flush=True)
-              assert sizes[0]==width and sizes[1]==js("return document.documentElement.clientWidth")
-              assert js("return Array.from(document.links).every(a=>document.querySelector(a.hash))")
+              assert js("return document.documentElement.scrollWidth===document.documentElement.clientWidth")
+              assert js("return [...document.images].every(i=>i.complete&&i.naturalWidth>0)")
+              assert js("return [...document.querySelectorAll('a[href^=\"#\"]')].every(a=>document.querySelector(a.hash))")
+              assert js("return document.querySelectorAll('[data-trial]').length===3 && [...document.querySelectorAll('[data-trial]')].every(a=>a.href==='https://lara.kaisol.org/')")
+              assert js("return !document.querySelector('form,textarea')")
+              png=cdp('Page.captureScreenshot',captureBeyondViewport=True,format='png')
+              pathlib.Path(f'lara-{width}.png').write_bytes(base64.b64decode(png['data']))
+              js("document.querySelector('#replay').click()")
+              time.sleep(3.6)
+              assert js("return !document.querySelector('#replay').disabled && !document.querySelector('.demo-part:not(.shown)')")
+              js("document.querySelector('#faq summary').click()")
+              assert js("return document.querySelector('#faq details').open")
+              cdp('Emulation.setEmulatedMedia',features=[{'name':'prefers-reduced-motion','value':'reduce'}])
+              js("document.querySelector('#replay').click()")
+              assert js("return !document.querySelector('#replay').disabled")
+              cdp('Emulation.setEmulatedMedia',features=[])
+              print('Trial links, layout, logo, replay, FAQ OK',width,flush=True)
           PY
           for mode in mobile desktop; do
             opts=()

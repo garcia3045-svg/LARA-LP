@@ -1,21 +1,11 @@
-# LARA LP
+# LARA LP — トライアル導線改訂版
 
-LARA AI秘書の体験型ランディングページ（Ver.6）。
+KARAS制作・マーケティング検討用の静的LP。白・深緑を基調とし公式ロゴを使用。
 
-## 内容
-- 正式ロゴを含むブラック × シャンパンゴールドのデザイン
-- 日程調整を再現するインタラクティブなシミュレーション（実際のLINEやカレンダーとは接続していません）
-- 料金・無料トライアルへの案内
-- スマートフォン対応
-- 外部の動画ファイルや依存パッケージなし
-
-## 公開手順 (GitHub Pages)
-1. GitHubのリポジトリで **Settings → Pages** を開きます。
-2. **Build and deployment** の Source を **Deploy from a branch** にします。
-3. Branch を **main**、Folder を **/(root)** にして **Save** を押します。
-4. 公開URL: https://garcia3045-svg.github.io/LARA-LP/
-
-※ URLはGitHub Pagesが有効になってデプロイが完了してから使えます。公開前に料金表示、商用表記、無料体験の提供条件を確認してください。
-
-## ファイル
-`index.html` を開くだけで閲覧できます。ボタンの遷移先は https://lara.kaisol.org/ です。
+- 2週間のトライアルCTAを3か所に配置。遷移先は https://lara.kaisol.org/ 。既存の「はじめる」から登録する。
+- 会話・予定デモは製品コンセプトであり、実際のLINEやカレンダーと接続していない。
+- 相談フォーム・クリップボード処理は撤去。登録、CRM同期、課金はLPで行わない。
+- 無料か否か・カード要否・終了後の扱いは未確認。断定しない。
+- index.html と logo.png を同一ディレクトリに置いて表示。旧 lara.css / lara.js は履歴維持のため残しているが本版では参照しない。
+- GitHub Actions は6画面幅、リンク、ロゴ、デモ、FAQ、低減モーション、Lighthouseを検証。外部登録は実行しない。
+- 本番公開は別途承認。CloudflareのLARA-LP専用プレビューは未構築。
