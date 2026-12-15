@@ -27,7 +27,7 @@ nav a:hover { text-decoration:underline; text-underline-offset:6px }
 .cta:hover { background:var(--forest) }
 header .cta { font-size:.85rem; padding:11px 21px }
 .wrap { width:min(86.12%,1240px); margin-inline:auto }
-.hero { display:grid; grid-template-columns:46fr 49fr; gap:5%; align-items:center; padding-block:clamp(42px,5vw,72px); position:relative; isolation:isolate }
+.hero { display:grid; grid-template-columns:46fr 49fr; gap:5%; align-items:center; padding-block:clamp(42px,5vw,72px); position:relative; isolation:isolate; clip-path:inset(0 -50vw) }
 .label,.grid span { color:var(--green); font:bold .75rem/1.5 Arial,sans-serif; letter-spacing:.13em }
 .pill { display:inline-block; background:var(--mint); padding:8px 14px; border-radius:20px; font-size:.69rem }
 h1 { font-size:clamp(2rem,4.44vw,4rem); letter-spacing:-.055em; line-height:1.32; margin:20px 0 }
@@ -78,7 +78,7 @@ details[open] summary::after { content:"−" }
   nav { display:none }
   header .cta { padding:11px 16px; gap:10px }
   .wrap { width:min(100% - 40px,580px) }
-  .hero { grid-template-columns:100%; gap:20px; padding-block:22px 28px }
+  .hero { grid-template-columns:100%; gap:16px; padding-block:18px 24px }
   h1 { font-size:clamp(1.9rem,9.23vw,3rem); margin:12px 0 }
   .lead { font-size:.9rem; line-height:1.65; margin-bottom:14px }
   .lead br { display:none }
@@ -86,7 +86,8 @@ details[open] summary::after { content:"−" }
   .note { margin-top:6px; font-size:.7rem }
   .profile { margin-bottom:8px }
   .chat li:not(.schedule) p { padding:6px 10px }
-  .hero .chat { gap:6px; line-height:1.5 }
+  .hero .chat { gap:5px; line-height:1.45 }
+  .hero .demo { padding:12px }
   .chat { padding:10px; font-size:.82rem }
   .chat .schedule { padding:10px; gap:8px }
   .profile { gap:8px; flex-wrap:wrap }
