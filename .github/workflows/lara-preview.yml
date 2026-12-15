@@ -20,9 +20,18 @@ jobs:
           chromedriver --port=9515 > /tmp/chrome.log 2>&1 &
           python3 - <<'PY'
           import base64, json, time, pathlib, urllib.request
-          time.sleep(1)
+          for attempt in range(60):
+              try:
+                  with urllib.request.urlopen('http://127.0.0.1:9515/status',timeout=2) as status:
+                      if json.load(status)['value']['ready']:
+                          break
+              except OSError:
+                  pass
+              time.sleep(.5)
+          else:
+              raise RuntimeError('ChromeDriver startup timed out')
           def post(path, data):
-              request = urllib.request.Request('http://localhost:9515/session'+path,
+              request = urllib.request.Request('http://127.0.0.1:9515/session'+path,
                   json.dumps(data).encode(), {'Content-Type':'application/json'})
               return json.load(urllib.request.urlopen(request))['value']
           sid = '/' + post('', {'capabilities':{'alwaysMatch':{
